@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tamil Calendar Demo</title>
+<meta name="claude:search" content="A clickable demo of a Tamil traditional calendar app. Pick fasting days and festivals, choose when to be reminded, and see them on a monthly calendar. Tamil and English, with sample dates.">
+<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf8ef;--card:#fff;--ink:#27150f;--mute:#765f54;--main:#8c1c2b;--on:#fff;--gold:#e8a913;--line:#e8dcc6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1210;--card:#2a1b18;--ink:#f8ecdd;--mute:#c4ab9c;--main:#f0b73a;--on:#27150f;--line:#48312a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1210;--card:#2a1b18;--ink:#f8ecdd;--mute:#c4ab9c;--main:#f0b73a;--on:#27150f;--line:#48312a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Catamaran,sans-serif}
+.app{max-width:440px;margin:auto;padding:16px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.35rem;margin:0;color:var(--main)}
+h2{font-size:1rem;margin:20px 0 8px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.kolam{height:10px;margin:10px 0;background:radial-gradient(circle,var(--gold) 3px,transparent 4px) 0 0/18px 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row input{width:20px;height:20px;accent-color:var(--main)}
+.row label{flex:1;display:flex;gap:10px;align-items:center}
+small{color:var(--mute);display:block}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid>*{min-width:0;padding:8px 0}
+.grid .hit{background:var(--main);color:var(--on);border-color:var(--main);font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;padding:12px 2px;font-size:.85rem}
+nav [aria-current]{color:var(--main);font-weight:800;box-shadow:inset 0 3px var(--main)}
+header{background:linear-gradient(120deg,#8c1c2b,#d6336c 55%,#e8590c);padding:14px;border-radius:16px}
+header h1{color:#fff}
+header button{background:#fff;color:#8c1c2b}
+.kolam{background-image:radial-gradient(circle,#0c9c7c 3px,transparent 4px)}
+.row{border:0;border-left:8px solid #d6336c;border-radius:12px;background:var(--card);padding:12px;margin-bottom:8px}
+.row:nth-of-type(3n+2){border-left-color:#0c9c7c}
+.row:nth-of-type(3n){border-left-color:#7048e8}
+.grid .hit{background:#d6336c;border-color:#d6336c;color:#fff}
+.widget{background:linear-gradient(135deg,#5f3dc4,#c2255c 60%,#d9480f);color:#fff;border-radius:28px;padding:18px;max-width:320px;margin:8px auto 0}
+.widget b{display:block;font-size:1.5rem;line-height:1.4}
+.widget div{border-top:1px solid #fff6;margin-top:10px;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1 id="title"></h1><button id="lang"></button></header>
+<div class="kolam"></div>
+<main id="view"></main>
+</div>
+<nav id="nav"></nav>
+<script>
+// [key, English, Tamil, sample day in January 2027]
+const days=[
+['eka','Ekadasi','ஏகாதசி',4],['pra','Pradosham','பிரதோஷம்',5],['ama','Amavasai','அமாவாசை',7],
+['sas','Sashti','சஷ்டி',13],['pon','Thai Pongal','தைப்பொங்கல்',15],['kar','Karthigai','கார்த்திகை',18],
+['pou','Pournami','பௌர்ணமி',22],['poo','Thaipusam','தைப்பூசம்',23],['san','Sankatahara Chathurthi','சங்கடஹர சதுர்த்தி',26]];
+const text={
+en:{title:'Tamil Calendar',tabs:['Today','Month','My days','Settings'],other:'தமிழ்',next:'Your next days',none:'No days selected yet. Tick some in My days.',month:'January 2027',note:'Demo only. All dates are samples, not from a panchangam.',pick:'Choose your special days',when:'Remind me',opts:['1 week before','The evening before','The same morning'],test:'Preview reminder',msg:'Reminder: ',wk:['Su','Mo','Tu','We','Th','Fr','Sa'],jan:'Jan '},
+ta:{title:'தமிழ் நாட்காட்டி',tabs:['இன்று','மாதம்','என் நாட்கள்','அமைப்பு'],other:'English',next:'அடுத்த சிறப்பு நாட்கள்',none:'நாட்கள் தேர்வு செய்யப்படவில்லை. “என் நாட்கள்” பகுதியில் தேர்வு செய்யவும்.',month:'ஜனவரி 2027',note:'மாதிரி மட்டும். தேதிகள் பஞ்சாங்கத்திலிருந்து எடுக்கப்படவில்லை.',pick:'உங்கள் சிறப்பு நாட்களைத் தேர்வு செய்யவும்',when:'நினைவூட்டல் நேரம்',opts:['1 வாரம் முன்பு','முந்தைய மாலை','அன்று காலை'],test:'நினைவூட்டலைப் பார்க்க',msg:'நினைவூட்டல்: ',wk:['ஞா','தி','செ','பு','வி','வெ','ச'],jan:'ஜன. '}};
+let s={lang:'en',tab:0,on:['eka','pra','pon'],when:1},preview='';
+try{s=Object.assign(s,JSON.parse(localStorage.getItem('tc'))||{})}catch(e){}
+const $=id=>document.getElementById(id);
+function draw(){
+  const t=text[s.lang],n=d=>s.lang==='en'?d[1]:d[2],mine=days.filter(d=>s.on.includes(d[0]));
+  document.documentElement.lang=s.lang;
+  $('title').textContent=t.title;$('lang').textContent=t.other;
+  $('nav').innerHTML=t.tabs.map((x,i)=>`<button data-tab="${i}"${i===s.tab?' aria-current="page"':''}>${x}</button>`).join('');
+  const list=mine.length?mine.map(d=>`<div class="row"><b>${n(d)}</b><span>${t.jan}${d[3]}</span></div>`).join(''):`<p>${t.none}</p>`;
+  let h='';
+  if(s.tab===0){const[a,b]=mine;h=`<h2>${s.lang==='en'?'Widget preview':'விட்ஜெட் முன்னோட்டம்'}</h2><section class="widget">🪔 ${a?`<b>${n(a)}</b>${t.jan}${a[3]}`:t.none}${b?`<div>${n(b)}, ${t.jan}${b[3]}</div>`:''}</section><h2>${t.next}</h2>${list}`}
+  if(s.tab===1)h=`<h2>${t.month}</h2><div class="grid">${t.wk.map(w=>`<small>${w}</small>`).join('')}${'<span></span>'.repeat(5)}${Array.from({length:31},(_,i)=>{const f=mine.find(d=>d[3]===i+1);return f?`<button class="hit" data-day="${f[0]}" aria-label="${i+1} ${n(f)}">${i+1}</button>`:`<span>${i+1}</span>`}).join('')}</div><p id="info" aria-live="polite"></p>`;
+  if(s.tab===2)h=`<h2>${t.pick}</h2>`+days.map(d=>`<div class="row"><label><input type="checkbox" value="${d[0]}"${s.on.includes(d[0])?' checked':''}>${n(d)}</label><small>${t.jan}${d[3]}</small></div>`).join('');
+  if(s.tab===3)h=`<h2>${t.when}</h2><select id="when" aria-label="${t.when}">${t.opts.map((o,i)=>`<option value="${i}"${i===s.when?' selected':''}>${o}</option>`).join('')}</select> <button id="test">${t.test}</button><p aria-live="polite">${preview}</p>`;
+  $('view').innerHTML=h+`<small style="margin-top:20px">${t.note}</small>`;
+  if(window.Android)Android.schedule(JSON.stringify(mine.map(d=>({id:days.indexOf(d),name:n(d),day:d[3]}))),s.when,t.msg);
+  try{localStorage.setItem('tc',JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=text[s.lang],col=s.lang==='en'?1:2;
+  if(b.id==='lang'){s.lang=s.lang==='en'?'ta':'en';preview='';draw()}
+  else if(b.dataset.tab){s.tab=+b.dataset.tab;preview='';draw()}
+  else if(b.dataset.day){const d=days.find(x=>x[0]===b.dataset.day);$('info').textContent=`${t.jan}${d[3]}: ${d[col]}`}
+  else if(b.id==='test'){const d=days.find(x=>s.on.includes(x[0]));preview=d?`🔔 ${t.msg}${d[col]}, ${t.jan}${d[3]} (${t.opts[s.when]})`:t.none;draw();if(window.Android&&d)Android.test(t.msg+d[col])}
+});
+document.addEventListener('change',e=>{
+  if(e.target.type==='checkbox'){const v=e.target.value;s.on=e.target.checked?[...s.on,v]:s.on.filter(x=>x!==v);draw()}
+  if(e.target.id==='when'){s.when=+e.target.value;preview='';draw()}
+});
+draw();
+</script>
+</body>
+</html>
